@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartes de prix</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #f5f5f5;
+    }
+
+    .pricing {
+      width: 100%;
+      max-width: 300px;
+      margin: 16px auto;
+      background-color: #fff;
+      box-shadow: 0 0 10px #ccc;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .price {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: green;
+    }
+
+    .features {
+      list-style: none;
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .features li {
+      padding: 4px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: blue;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: darkblue;
+    }
+  </style>
+</head>
+<body>
+  <div id="plans"></div>
+
+  <script>
+    /**
+     * Construit une carte de tarif et attache le clic du bouton.
+     *
+     * @param {object} options
+     * @param {string} options.title        Libellé du plan.
+     * @param {string} options.price        Prix déjà formaté, ex. "$9.99 /month".
+     * @param {string[]} options.features   Une chaîne par ligne de la liste.
+     * @param {(event: MouseEvent, card: HTMLElement) => void} [options.onStart]
+     *        Appelé au clic sur "Start Trial". Reçoit l'événement et la carte.
+     * @returns {HTMLElement} L'élément <article> prêt à être inséré.
+     */
+    function createPricingCard({ title, price, features, onStart }) {
+      // Racine sémantique : une offre = un article.
+      const card = document.createElement("article");
+      card.className = "pricing";
+
+      const heading = document.createElement("h2");
+      heading.className = "title";
+      heading.textContent = title; // textContent évite l'injection HTML
+
+      const priceEl = document.createElement("p");
+      priceEl.className = "price";
+      priceEl.textContent = price;
+
+      const list = document.createElement("ul");
+      list.className = "features";
+
+      // Une <li> par avantage. Un tableau vide laisse simplement la liste vide.
+      for (const feature of features ?? []) {
+        const item = document.createElement("li");
+        item.textContent = feature;
+        list.append(item);
+      }
+
+      const button = document.createElement("button");
+      button.type = "button"; // n'envoie pas un formulaire parent
+      button.className = "btn";
+      button.textContent = "Start Trial";
+
+      button.addEventListener("click", (event) => {
+        if (typeof onStart === "function") {
+          onStart(event, card);
+        }
+      });
+
+      card.append(heading, priceEl, list, button);
+      return card;
+    }
+
+    // Exemple : deux offres dans #plans.
+    const mount = document.getElementById("plans");
+
+    mount.append(
+      createPricingCard({
+        title: "Basic Plan",
+        price: "$9.99 /month",
+        features: ["1 GB Storage", "Basic Support", "All Core Features"],
+        onStart(event, card) {
+          console.log("Essai :", card.querySelector(".title").textContent);
+        },
+      }),
+      createPricingCard({
+        title: "Pro Plan",
+        price: "$19.99 /month",
+        features: ["50 GB Storage", "Priority Support", "All Core Features"],
+        onStart() {
+          console.log("Essai Pro démarré");
+        },
+      })
+    );
+  </script>
+</body>
+</html>
